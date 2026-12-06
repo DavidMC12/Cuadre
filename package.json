@@ -21,6 +21,7 @@
     "openapi": "tsx scripts/generar-openapi.mts",
     "openapi:visor": "tsx scripts/visor-openapi.mts",
     "seed:prueba": "tsx scripts/seed-datos-prueba.mts",
+    "historial:prueba": "tsx scripts/historial-prueba.mts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
