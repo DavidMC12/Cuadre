@@ -5,6 +5,7 @@ import { closeDb, db } from './db/client.js';
 import { users } from './db/schema/index.js';
 import * as cuentasService from './modules/accounts/service.js';
 import { correosPermitidos, exigirUsuarioDePrueba } from './pruebas/historial/guardia.js';
+import { tieneCuentas, tieneMovimientos } from './pruebas/historial/index.js';
 import { abrirCuenta } from './pruebas/historial/libro.js';
 
 const correo = `guardia-${randomUUID()}@cuadre.test`;
@@ -45,24 +46,40 @@ describe('guardia del historial de prueba', () => {
     expect(usuario.id).toBe(usuarioId);
   });
 
+  async function usuarioNuevo(): Promise<{ id: string; email: string }> {
+    const email = `guardia-${randomUUID()}@cuadre.test`;
+    const [fila] = await db
+      .insert(users)
+      .values({ email, displayName: 'Guardia' })
+      .returning({ id: users.id });
+    return { id: fila!.id, email };
+  }
+
   it('se niega si ya tiene una cuenta, aunque no tenga movimientos', async () => {
-    await cuentasService.crearCuenta(usuarioId, {
+    const u = await usuarioNuevo();
+    await cuentasService.crearCuenta(u.id, {
       name: 'Cuenta sin saldo',
       type: 'cash',
       currency: 'COP',
       isSavings: false,
     });
-    await expect(exigirUsuarioDePrueba(correo, correo)).rejects.toThrow(/ya tiene/);
+    expect(await tieneMovimientos(u.id)).toBe(false);
+    expect(await tieneCuentas(u.id)).toBe(true);
+    await expect(exigirUsuarioDePrueba(u.email, u.email)).rejects.toThrow(/ya tiene/);
   });
 
   it('se niega si la cuenta ya tiene movimientos', async () => {
-    const cuenta = await cuentasService.crearCuenta(usuarioId, {
+    const u = await usuarioNuevo();
+    const cuenta = await cuentasService.crearCuenta(u.id, {
       name: 'Banco de prueba',
       type: 'bank',
       currency: 'COP',
       isSavings: false,
     });
-    await abrirCuenta(usuarioId, cuenta.id, 100_000, '2026-01-01T04:00:00-05:00');
-    await expect(exigirUsuarioDePrueba(correo, correo)).rejects.toThrow(/ya tiene movimientos/);
+    await abrirCuenta(u.id, cuenta.id, 100_000, '2026-01-01T04:00:00-05:00');
+    expect(await tieneMovimientos(u.id)).toBe(true);
+    await expect(exigirUsuarioDePrueba(u.email, u.email)).rejects.toThrow(
+      /ya tiene movimientos o cuentas/,
+    );
   });
 });

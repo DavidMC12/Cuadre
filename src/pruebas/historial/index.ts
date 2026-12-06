@@ -10,7 +10,7 @@
  * cuenta de prueba, nunca en la de una persona real. Esta función solo se niega
  * si la cuenta ya tiene datos; quien la llame con una persona de verdad debe
  * pasar ANTES por `exigirUsuarioDePrueba` (guardia.ts), que exige la lista
- * USUARIOS_DE_PRUEBA (el script y el MCP lo hacen).
+ * USUARIOS_DE_PRUEBA (hoy lo hace el script; el MCP, cuando exista, también deberá).
  */
 import { count, eq } from 'drizzle-orm';
 import { closeDb, db } from '../../db/client.js';
@@ -91,9 +91,30 @@ export async function tieneCuentas(usuarioId: string): Promise<boolean> {
   return (fila?.n ?? 0) > 0;
 }
 
+class SiembraRechazada extends Error {}
+
+/** Siembra el historial. Si algo falla DESPUÉS de empezar a escribir, el error lo dice claro. */
 export async function sembrarHistorial(
   usuarioId: string,
   opciones: OpcionesDeHistorial = {},
+): Promise<ResumenDeHistorial> {
+  try {
+    return await sembrar(usuarioId, opciones);
+  } catch (error) {
+    if (error instanceof SiembraRechazada) throw error;
+    // Los movimientos no se borran: lo escrito hasta aquí se queda. Avisarlo claro.
+    const causa = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `La siembra falló y esa cuenta quedó A MEDIAS (los movimientos no se pueden borrar). ` +
+        `Usa otra cuenta de prueba. Causa: ${causa}`,
+      { cause: error },
+    );
+  }
+}
+
+async function sembrar(
+  usuarioId: string,
+  opciones: OpcionesDeHistorial,
 ): Promise<ResumenDeHistorial> {
   const hoy = opciones.hoy ?? hoyEnBogota();
   const limite = opciones.hoy ? Date.parse(`${hoy}T23:59:59-05:00`) : Date.now();
@@ -102,7 +123,7 @@ export async function sembrarHistorial(
   const azar = crearAzar(opciones.semilla ?? 20261206);
 
   if ((await tieneMovimientos(usuarioId)) || (await tieneCuentas(usuarioId))) {
-    throw new Error(
+    throw new SiembraRechazada(
       'Este usuario ya tiene movimientos o cuentas. Los movimientos no se pueden borrar ni ' +
         'deduplicar, así que el historial solo se siembra una vez, en una cuenta vacía.',
     );
@@ -217,21 +238,12 @@ export async function sembrarHistorial(
       await correrMes(ctx, indice, mes);
     }
   } catch (error) {
-    // Los movimientos no se borran: lo escrito hasta aquí se queda. Avisarlo claro.
+    // El envoltorio de arriba avisa que la cuenta quedó a medias; aquí se agrega en qué mes.
     const causa = error instanceof Error ? error.message : String(error);
-    throw new Error(
-      `La siembra se cortó en ${mesEnCurso} y esa cuenta quedó A MEDIAS (los movimientos no ` +
-        `se pueden borrar). Usa otra cuenta de prueba. Causa: ${causa}`,
-      { cause: error },
-    );
+    throw new Error(`Se cortó en ${mesEnCurso}: ${causa}`, { cause: error });
   }
 
-  await libro.vaciar().catch((error: unknown) => {
-    throw new Error(
-      `La siembra se cortó al escribir lo último y esa cuenta quedó A MEDIAS. Usa otra cuenta de prueba. Causa: ${error instanceof Error ? error.message : String(error)}`,
-      { cause: error },
-    );
-  });
+  await libro.vaciar();
 
   // ---- Comprobación: lo escrito en la base coincide EXACTO con lo esperado -------
   const { data: reales } = await cuentasService.listarCuentas(usuarioId, true);
