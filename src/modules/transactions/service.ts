@@ -607,12 +607,19 @@ export async function registrarApertura(
 export async function ajustarASaldo(
   ejecutor: Ejecutor,
   usuarioId: string,
-  datos: { cuentaId: string; saldoDeseado: string },
+  datos: {
+    cuentaId: string;
+    saldoDeseado: string;
+    /** Solo para historiales de prueba: la API nunca lo manda y escribe "ahora". */
+    ocurrioEn?: string | undefined;
+    descripcion?: string | undefined;
+  },
 ): Promise<Movimiento | null> {
   return repositorio.registrarAjusteASaldo(ejecutor, usuarioId, {
     cuentaId: datos.cuentaId,
     saldoDeseado: datos.saldoDeseado,
-    descripcion: 'Ajuste de saldo',
+    descripcion: datos.descripcion ?? 'Ajuste de saldo',
+    ocurrioEn: datos.ocurrioEn,
   });
 }
 

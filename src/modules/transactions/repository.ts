@@ -144,7 +144,13 @@ export async function registrar(
 export async function registrarAjusteASaldo(
   ejecutor: Ejecutor,
   usuarioId: string,
-  datos: { cuentaId: string; saldoDeseado: string; descripcion: string },
+  datos: {
+    cuentaId: string;
+    saldoDeseado: string;
+    descripcion: string;
+    /** Solo para historiales de prueba escritos en orden; la API nunca lo manda. */
+    ocurrioEn?: string | undefined;
+  },
 ): Promise<Movimiento | null> {
   const filas = (await ejecutor.execute(sql`
     insert into transactions
@@ -155,7 +161,7 @@ export async function registrarAjusteASaldo(
            'adjustment',
            ${datos.saldoDeseado}::numeric - saldo.total,
            cuenta.currency,
-           clock_timestamp(),
+           coalesce(${datos.ocurrioEn ?? null}::timestamptz, clock_timestamp()),
            ${datos.descripcion}::text
     from accounts cuenta
     cross join lateral (

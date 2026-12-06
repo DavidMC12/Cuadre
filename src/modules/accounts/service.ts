@@ -97,13 +97,23 @@ export async function ajustarSaldo(
   usuarioId: string,
   cuentaId: string,
   saldoDeseado: string,
+  /**
+   * Solo para historiales de prueba escritos en orden cronológico (el ajuste
+   * se calcula contra TODO lo escrito hasta ahora). La ruta HTTP no lo pasa.
+   */
+  opciones: { ocurrioEn?: string; descripcion?: string } = {},
 ): Promise<Movimiento> {
   return db.transaction(async (tx) => {
     if (!(await repositorio.bloquear(tx, usuarioId, cuentaId))) {
       throw noEncontrado('Esa cuenta no existe.');
     }
 
-    const ajuste = await movimientos.ajustarASaldo(tx, usuarioId, { cuentaId, saldoDeseado });
+    const ajuste = await movimientos.ajustarASaldo(tx, usuarioId, {
+      cuentaId,
+      saldoDeseado,
+      ocurrioEn: opciones.ocurrioEn,
+      descripcion: opciones.descripcion,
+    });
     if (ajuste) return ajuste;
 
     // Sin ajuste hay dos razones, y la persona merece saber cuál.
