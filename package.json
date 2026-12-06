@@ -18,6 +18,8 @@
     "db:migrate": "tsx src/db/migrate.ts",
     "db:studio": "drizzle-kit studio",
     "admin": "tsx scripts/rol-admin.mts",
+    "openapi": "tsx scripts/generar-openapi.mts",
+    "openapi:visor": "tsx scripts/visor-openapi.mts",
     "seed:prueba": "tsx scripts/seed-datos-prueba.mts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -25,15 +27,22 @@
   "dependencies": {
     "@fastify/cors": "^11.3.0",
     "@fastify/rate-limit": "^11.2.0",
+    "@fastify/swagger": "^9.9.5",
     "@neondatabase/auth": "^0.5.0-beta",
     "drizzle-orm": "^0.45.2",
     "fastify": "^5.12.3",
     "fastify-plugin": "^6.0.0",
     "fastify-type-provider-zod": "^7.0.0",
     "postgres": "^3.4.9",
-    "zod": "^4.5.4"
+    "zod": "4.5.4"
+  },
+  "overrides": {
+    "@scalar/fastify-api-reference": {
+      "zod": "$zod"
+    }
   },
   "devDependencies": {
+    "@scalar/fastify-api-reference": "^1.87.0",
     "@types/node": "^26.4.1",
     "drizzle-kit": "^0.31.10",
     "prettier": "^3.9.6",
