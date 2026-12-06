@@ -14,7 +14,6 @@ import {
 } from 'fastify-type-provider-zod';
 import { env } from './env.js';
 import { registrarManejoDeErrores } from './http/errores.js';
-import { registrarOpenApi } from './http/openapi.js';
 import { usuarioActual } from './http/usuario-actual.js';
 import { rutasDeCuentas } from './modules/accounts/routes.js';
 import { rutasDeAdmin } from './modules/admin/routes.js';
@@ -35,6 +34,11 @@ export interface OpcionesDeApp {
   esAdmin?: boolean;
   /** Solo para pruebas: si la sesión es una suplantación. */
   suplantada?: boolean;
+  /**
+   * Registra la documentación OpenAPI (`app.swagger()`). Solo lo piden el
+   * script `npm run openapi` y sus pruebas: en producción queda apagado.
+   */
+  conOpenApi?: boolean;
 }
 
 export async function construirApp(opciones: OpcionesDeApp = {}): Promise<FastifyInstance> {
@@ -74,8 +78,12 @@ export async function construirApp(opciones: OpcionesDeApp = {}): Promise<Fastif
     timeWindow: '1 minute',
   });
 
-  // Antes de las rutas: solo arma la especificación, no publica ninguna ruta.
-  await registrarOpenApi(app);
+  // Antes de las rutas, para que swagger las vea nacer. Solo arma la
+  // especificación (no publica ninguna ruta) y en producción ni se carga.
+  if (opciones.conOpenApi) {
+    const { registrarOpenApi } = await import('./http/openapi.js');
+    await registrarOpenApi(app);
+  }
 
   await app.register(usuarioActual, {
     resolver: opciones.resolverUsuario,

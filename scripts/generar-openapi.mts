@@ -11,7 +11,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { construirApp } from '../src/aplicacion.js';
 
-const app = await construirApp({ silencioso: true });
+const app = await construirApp({ silencioso: true, conOpenApi: true });
 await app.ready();
 
 const especificacion = app.swagger();
