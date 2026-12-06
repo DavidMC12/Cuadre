@@ -14,6 +14,7 @@ import {
 } from 'fastify-type-provider-zod';
 import { env } from './env.js';
 import { registrarManejoDeErrores } from './http/errores.js';
+import { registrarOpenApi } from './http/openapi.js';
 import { usuarioActual } from './http/usuario-actual.js';
 import { rutasDeCuentas } from './modules/accounts/routes.js';
 import { rutasDeAdmin } from './modules/admin/routes.js';
@@ -72,6 +73,9 @@ export async function construirApp(opciones: OpcionesDeApp = {}): Promise<Fastif
     max: 300,
     timeWindow: '1 minute',
   });
+
+  // Antes de las rutas: solo arma la especificación, no publica ninguna ruta.
+  await registrarOpenApi(app);
 
   await app.register(usuarioActual, {
     resolver: opciones.resolverUsuario,
