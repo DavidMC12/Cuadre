@@ -68,7 +68,11 @@ export interface Escrito {
   monto: number;
 }
 
-/** Cuántas escrituras a la vez. El pool de conexiones de la app es de 5. */
+/**
+ * Cuántas escrituras a la vez. El pool de conexiones de la app es de 5 (db/client.ts)
+ * y algunos servicios piden una segunda conexión con la transacción abierta: con 4
+ * siempre queda una libre. Subir esto a 5 o más puede colgar la siembra.
+ */
 const ESCRITURAS_A_LA_VEZ = 4;
 
 export class Libro {

@@ -3,12 +3,12 @@
  * editar, así que sembrar en la cuenta equivocada (o dos veces) es permanente.
  * Por eso solo se siembra en un usuario que el dueño haya nombrado, a propósito,
  * en la variable de entorno USUARIOS_DE_PRUEBA (correos separados por coma), y
- * solo si todavía no tiene un solo movimiento.
+ * solo si todavía no tiene ni un movimiento ni una cuenta.
  */
 import { eq } from 'drizzle-orm';
 import { db } from '../../db/client.js';
 import { users } from '../../db/schema/users.js';
-import { tieneMovimientos } from './index.js';
+import { tieneCuentas, tieneMovimientos } from './index.js';
 
 export interface UsuarioDePrueba {
   id: string;
@@ -49,9 +49,10 @@ export async function exigirUsuarioDePrueba(
     );
   }
 
-  if (await tieneMovimientos(usuario.id)) {
+  if ((await tieneMovimientos(usuario.id)) || (await tieneCuentas(usuario.id))) {
     throw new Error(
-      `${email} ya tiene movimientos. El historial solo se siembra una vez, en una cuenta vacía.`,
+      `${email} ya tiene movimientos o cuentas. El historial solo se siembra una vez, en una ` +
+        'cuenta vacía.',
     );
   }
 

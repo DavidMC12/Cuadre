@@ -11,15 +11,7 @@
  * orden cronológico (los ajustes de saldo se calculan contra TODO lo escrito
  * hasta ese momento, así que el orden importa).
  */
-import {
-  fechaIso,
-  NOMBRES_DE_MES,
-  pesos,
-  soloDia,
-  textoDeMes,
-  type Azar,
-  type Mes,
-} from './azar.js';
+import { fechaIso, NOMBRES_DE_MES, pesos, textoDeMes, type Azar, type Mes } from './azar.js';
 import * as catalogo from './catalogo.js';
 import type { Cuenta, Escrito, Libro } from './libro.js';
 import { archivarItem, crearPresupuesto, fijarMonto } from './presupuesto.js';
@@ -43,8 +35,10 @@ export interface Contexto {
   azar: Azar;
   libro: Libro;
   cuentas: CuentasDelHistorial;
-  /** AAAA-MM-DD en Bogotá: nada se escribe después de este día. */
+  /** AAAA-MM-DD en Bogotá (el día de "hoy"). */
   hoy: string;
+  /** Instante (ms) después del cual no se escribe nada: ni siquiera más tarde el mismo día. */
+  limite: number;
   /** Índice del mes en que la persona arma su presupuesto. */
   inicioPresupuesto: number;
   /** Dólares recibidos que todavía no ha pasado a pesos. */
@@ -82,6 +76,8 @@ async function asegurarFondos(
   cuando: string,
   motivo: string,
   urgente: boolean,
+  /** Para lo que la historia necesita que ocurra: si no hay de dónde, la mamá siempre presta. */
+  forzar = false,
 ): Promise<boolean> {
   if (cuenta.tipo === 'card') return true;
   const { libro, azar, cuentas } = ctx;
@@ -92,7 +88,11 @@ async function asegurarFondos(
 
   if (cuenta.clave === 'nequi' || cuenta.clave === 'efectivo') {
     const recarga = Math.ceil((faltante + azar.monto(20_000, 90_000, 10_000)) / 10_000) * 10_000;
-    if (libre(cuentas.banco) < recarga) return false;
+    if (libre(cuentas.banco) < recarga) {
+      const alcanza =
+        forzar && (await asegurarFondos(ctx, cuentas.banco, recarga, cuando, motivo, true, true));
+      if (!alcanza) return false;
+    }
     const descripcion =
       cuenta.clave === 'nequi'
         ? `Recarga de Nequi desde Bancolombia (${motivo})`
@@ -115,7 +115,7 @@ async function asegurarFondos(
       return true;
     }
     // 2) Pedirle prestado a la mamá (no más de cuatro veces).
-    if (ctx.prestamosDeMama < 4) {
+    if (ctx.prestamosDeMama < 4 || forzar) {
       const prestamo = Math.ceil((faltante + 100_000) / 100_000) * 100_000;
       await libro.ingreso(
         cuenta,
@@ -170,7 +170,8 @@ async function pagar(
         monto,
         cuando,
         opciones.motivo ?? descripcion.toLowerCase(),
-        opciones.urgente ?? false,
+        opciones.urgente ?? opciones.insistir ?? false,
+        opciones.insistir ?? false,
       ))
     ) {
       continue;
@@ -183,6 +184,31 @@ async function pagar(
 
 // -----------------------------------------------------------------------------
 
+/**
+ * Compra repartida entre dos cuentas. A diferencia del libro (que escribe lo que
+ * le dicen), aquí se asegura antes de que las partes que no son tarjeta tengan
+ * con qué: nadie paga con efectivo que no tiene. Sin fondos, el gasto no ocurre.
+ */
+async function dividirConFondos(
+  ctx: Contexto,
+  partes: readonly [readonly [Cuenta, number], readonly [Cuenta, number]],
+  categoria: string,
+  cuando: string,
+  descripcion: string,
+  itemClave?: string,
+): Promise<{ grupoId: Promise<string> } | null> {
+  for (const [cuenta, monto] of partes) {
+    if (cuenta.tipo === 'card') continue;
+    if (
+      !(await asegurarFondos(ctx, cuenta, monto, cuando, descripcion.toLowerCase(), true, true))
+    ) {
+      ctx.omitidos++;
+      return null;
+    }
+  }
+  return ctx.libro.dividir(partes, categoria, cuando, descripcion, itemClave);
+}
+
 export async function correrMes(ctx: Contexto, indice: number, mes: Mes): Promise<void> {
   const { azar, libro, cuentas: c, hoy } = ctx;
   libro.mesActual = indice;
@@ -190,7 +216,7 @@ export async function correrMes(ctx: Contexto, indice: number, mes: Mes): Promis
   const eventos: Evento[] = [];
   const ev = (dia: number, hora: number, correr: (cuando: string) => Promise<void>) => {
     const cuando = fechaIso(mes, dia, hora, azar.entre(0, 59));
-    if (soloDia(cuando) > hoy) return;
+    if (Date.parse(cuando) > ctx.limite) return;
     eventos.push({ cuando, correr: () => correr(cuando) });
   };
 
@@ -1093,7 +1119,8 @@ export async function correrMes(ctx: Contexto, indice: number, mes: Mes): Promis
       );
     });
     await suceso(28, 19, async (w) => {
-      await libro.dividir(
+      await dividirConFondos(
+        ctx,
         [
           [c.nu, 380_000],
           [c.nequi, 220_000],
@@ -1189,7 +1216,8 @@ export async function correrMes(ctx: Contexto, indice: number, mes: Mes): Promis
 
   if (indice === 6) {
     await suceso(9, 20, async (w) => {
-      await libro.dividir(
+      await dividirConFondos(
+        ctx,
         [
           [c.cmr, 150_000],
           [c.efectivo, 120_000],
@@ -1213,7 +1241,8 @@ export async function correrMes(ctx: Contexto, indice: number, mes: Mes): Promis
   // Transferencia hecha por error, anulada y repetida bien.
   if (indice === 7) {
     await suceso(5, 21, async (w) => {
-      if (!(await asegurarFondos(ctx, c.banco, 300_000, w, 'recargar el Nequi', true))) return;
+      if (!(await asegurarFondos(ctx, c.banco, 300_000, w, 'recargar el Nequi', true, true)))
+        return;
       const mala = await libro.transferir(
         c.banco,
         c.ahorro,
@@ -1277,19 +1306,21 @@ export async function correrMes(ctx: Contexto, indice: number, mes: Mes): Promis
         [c.cmr, 90_000],
         [c.nequi, 90_000],
       ] as const;
-      await libro.dividir(
+      await dividirConFondos(
+        ctx,
         partes,
         'Ocio',
         w,
         'Concierto de un amigo: entradas pagadas con CMR y Nequi (me cobraron dos veces)',
       );
-      const doble = await libro.dividir(
+      const doble = await dividirConFondos(
+        ctx,
         partes,
         'Ocio',
         w,
         'Concierto de un amigo (cobro duplicado)',
       );
-      await libro.anularCompraDividida(doble.grupoId, partes);
+      if (doble) await libro.anularCompraDividida(doble.grupoId, partes);
     });
   }
 
@@ -1313,7 +1344,7 @@ export async function correrMes(ctx: Contexto, indice: number, mes: Mes): Promis
         c.rappi,
         c.rappi.saldo + 140_000,
         w,
-        'Ajuste: pagué directo en la app de Rappi y quedó un saldo a favor menor al que anoté',
+        'Ajuste: pagué directo en la app de Rappi y no lo había anotado, así que la deuda real es menor',
       );
     });
   }
@@ -1352,7 +1383,8 @@ export async function correrMes(ctx: Contexto, indice: number, mes: Mes): Promis
   // Black Friday de 2026: portátil repartido entre dos tarjetas y un monitor.
   if (mes.anio === 2026 && mes.mes === 11) {
     await suceso(27, 11, async (w) => {
-      await libro.dividir(
+      await dividirConFondos(
+        ctx,
         [
           [c.nu, 1_500_000],
           [c.cmr, 1_390_000],

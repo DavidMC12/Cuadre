@@ -5,6 +5,10 @@
  *
  * Por dentro, `sembrarHistorial` ya compara cada saldo escrito en la base con
  * el que esperaba; si algo no cuadra, lanza y esta prueba falla.
+ *
+ * La siembra completa (15 meses, ~6 minutos y más de mil escrituras a la base)
+ * solo corre con HISTORIAL_COMPLETO=1 (`npm run historial:probar`); en la tanda
+ * normal corre una corta de 2 meses que ya comprueba que todo cuadre.
  */
 import { randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
@@ -23,28 +27,76 @@ import {
 } from './pruebas/historial/index.js';
 
 const HOY = '2026-12-06';
-let usuarioId: string;
-let resumen: ResumenDeHistorial;
+const COMPLETO = process.env['HISTORIAL_COMPLETO'] === '1';
 
-beforeAll(async () => {
+async function crearUsuario(): Promise<string> {
   const [usuario] = await db
     .insert(users)
     .values({ email: `historial-${randomUUID()}@cuadre.test`, displayName: 'Historial' })
     .returning({ id: users.id });
-  usuarioId = usuario!.id;
-  resumen = await sembrarHistorial(usuarioId, {
-    hoy: HOY,
-    meses: Number(process.env['HISTORIAL_MESES'] ?? 15),
-    alProgresar: (mensaje) =>
-      console.log(`[historial ${new Date().toISOString().slice(11, 19)}] ${mensaje}`),
-  });
-}, 900_000);
+  return usuario!.id;
+}
 
 afterAll(async () => {
   await closeDb();
 });
 
-describe('historial de prueba realista', () => {
+describe('historial de prueba: siembra corta (siempre corre)', () => {
+  let usuarioId: string;
+  let resumen: ResumenDeHistorial;
+
+  beforeAll(async () => {
+    usuarioId = await crearUsuario();
+    resumen = await sembrarHistorial(usuarioId, { hoy: HOY, meses: 2 });
+  }, 300_000);
+
+  it('cuadra, no escribe en el futuro y tiene de todo un poco', async () => {
+    // sembrarHistorial ya lanzó si algún saldo de la base no coincidía con el esperado.
+    expect(resumen.gastos).toBeGreaterThan(60);
+    expect(resumen.ingresos).toBeGreaterThan(5);
+    expect(resumen.transferencias).toBeGreaterThan(3);
+    expect(resumen.cuentas.length).toBe(11);
+
+    const [{ futuros }] = (await db.execute(sql`
+      select count(*)::int as futuros from transactions
+      where user_id = ${usuarioId}::uuid and occurred_at > ${HOY + 'T23:59:59-05:00'}::timestamptz
+    `)) as unknown as [{ futuros: number }];
+    expect(futuros).toBe(0);
+  });
+
+  it('un segundo intento se niega: los movimientos no se pueden borrar ni deduplicar', async () => {
+    expect(await tieneMovimientos(usuarioId)).toBe(true);
+    await expect(sembrarHistorial(usuarioId, { hoy: HOY, meses: 2 })).rejects.toThrow(
+      /ya tiene movimientos/,
+    );
+  });
+
+  it('sin "hoy" explícito no escribe nada más tarde que este instante', async () => {
+    const otro = await crearUsuario();
+    await sembrarHistorial(otro, { meses: 1 });
+    const despues = new Date().toISOString();
+    const [{ posteriores }] = (await db.execute(sql`
+      select count(*)::int as posteriores from transactions
+      where user_id = ${otro}::uuid and occurred_at > ${despues}::timestamptz
+    `)) as unknown as [{ posteriores: number }];
+    expect(posteriores).toBe(0);
+  }, 300_000);
+});
+
+describe.skipIf(!COMPLETO)('historial de prueba realista (completo, 15 meses)', () => {
+  let usuarioId: string;
+  let resumen: ResumenDeHistorial;
+
+  beforeAll(async () => {
+    usuarioId = await crearUsuario();
+    resumen = await sembrarHistorial(usuarioId, {
+      hoy: HOY,
+      meses: 15,
+      alProgresar: (mensaje) =>
+        console.log(`[historial ${new Date().toISOString().slice(11, 19)}] ${mensaje}`),
+    });
+  }, 900_000);
+
   it('abarca más de un año, hasta hoy, sin escribir nada en el futuro', async () => {
     expect(resumen.meses).toBeGreaterThanOrEqual(16);
     expect(resumen.desde).toBe('2025-09-01');
@@ -194,10 +246,14 @@ describe('historial de prueba realista', () => {
     expect(anuladas).toBeGreaterThanOrEqual(2);
   });
 
-  it('un segundo intento se niega: los movimientos no se pueden borrar ni deduplicar', async () => {
-    expect(await tieneMovimientos(usuarioId)).toBe(true);
-    await expect(sembrarHistorial(usuarioId, { hoy: HOY, meses: 2 })).rejects.toThrow(
-      /ya tiene movimientos/,
-    );
+  it('ninguna cuenta de plata queda en negativo al cierre de ningún mes', async () => {
+    for (let i = 0; i < 16; i++) {
+      const total = 2026 * 12 + 11 - i;
+      const mes = `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`;
+      const { data } = await cuentasService.listarCuentas(usuarioId, true, mes);
+      for (const c of data.filter((c) => c.type !== 'card')) {
+        expect(Number(c.balance), `${c.name} al cierre de ${mes}`).toBeGreaterThanOrEqual(0);
+      }
+    }
   });
 });

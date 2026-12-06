@@ -45,6 +45,16 @@ describe('guardia del historial de prueba', () => {
     expect(usuario.id).toBe(usuarioId);
   });
 
+  it('se niega si ya tiene una cuenta, aunque no tenga movimientos', async () => {
+    await cuentasService.crearCuenta(usuarioId, {
+      name: 'Cuenta sin saldo',
+      type: 'cash',
+      currency: 'COP',
+      isSavings: false,
+    });
+    await expect(exigirUsuarioDePrueba(correo, correo)).rejects.toThrow(/ya tiene/);
+  });
+
   it('se niega si la cuenta ya tiene movimientos', async () => {
     const cuenta = await cuentasService.crearCuenta(usuarioId, {
       name: 'Banco de prueba',

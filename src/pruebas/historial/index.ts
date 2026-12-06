@@ -7,11 +7,14 @@
  * pagos divididos, ajustes, anulaciones, ahorro, presupuesto por ítems...).
  *
  * Los movimientos son inmutables y no se pueden borrar: SOLO se siembra en una
- * cuenta de prueba, nunca en la de una persona real. Eso lo exige `guardia.ts`.
+ * cuenta de prueba, nunca en la de una persona real. Esta función solo se niega
+ * si la cuenta ya tiene datos; quien la llame con una persona de verdad debe
+ * pasar ANTES por `exigirUsuarioDePrueba` (guardia.ts), que exige la lista
+ * USUARIOS_DE_PRUEBA (el script y el MCP lo hacen).
  */
 import { count, eq } from 'drizzle-orm';
 import { closeDb, db } from '../../db/client.js';
-import { transactions } from '../../db/schema/index.js';
+import { accounts, transactions } from '../../db/schema/index.js';
 import * as cuentasService from '../../modules/accounts/service.js';
 import * as categoriasService from '../../modules/categories/service.js';
 import { hoyEnBogota } from '../../shared/zona-horaria.js';
@@ -27,7 +30,11 @@ import {
 import { correrMes, type Contexto } from './meses.js';
 
 export interface OpcionesDeHistorial {
-  /** Día de "hoy" (AAAA-MM-DD, Bogotá). Nada se escribe después. Por defecto, hoy de verdad. */
+  /**
+   * Día de "hoy" (AAAA-MM-DD, Bogotá). Si se da, se escribe hasta el final de ese
+   * día; si no, hasta este instante (nada queda fechado en el futuro, ni siquiera
+   * más tarde del mismo día).
+   */
   hoy?: string;
   /** Cuántos meses completos antes del actual. Por defecto 15 (más de un año). */
   meses?: number;
@@ -76,25 +83,38 @@ export async function tieneMovimientos(usuarioId: string): Promise<boolean> {
   return (fila?.n ?? 0) > 0;
 }
 
+export async function tieneCuentas(usuarioId: string): Promise<boolean> {
+  const [fila] = await db
+    .select({ n: count() })
+    .from(accounts)
+    .where(eq(accounts.userId, usuarioId));
+  return (fila?.n ?? 0) > 0;
+}
+
 export async function sembrarHistorial(
   usuarioId: string,
   opciones: OpcionesDeHistorial = {},
 ): Promise<ResumenDeHistorial> {
   const hoy = opciones.hoy ?? hoyEnBogota();
+  const limite = opciones.hoy ? Date.parse(`${hoy}T23:59:59-05:00`) : Date.now();
   const meses = opciones.meses ?? 15;
   const avisar = opciones.alProgresar ?? (() => {});
   const azar = crearAzar(opciones.semilla ?? 20261206);
 
-  if (await tieneMovimientos(usuarioId)) {
+  if ((await tieneMovimientos(usuarioId)) || (await tieneCuentas(usuarioId))) {
     throw new Error(
-      'Este usuario ya tiene movimientos. Los movimientos no se pueden borrar ni deduplicar, ' +
-        'así que el historial solo se siembra una vez, en una cuenta vacía.',
+      'Este usuario ya tiene movimientos o cuentas. Los movimientos no se pueden borrar ni ' +
+        'deduplicar, así que el historial solo se siembra una vez, en una cuenta vacía.',
     );
   }
 
   // ---- Categorías --------------------------------------------------------------
   await categoriasService.sembrarCategoriasPorDefecto(db, usuarioId);
+  // Solo las que falten: si la categoría ya existe (por ejemplo, de un intento anterior), se reusa.
+  const { data: existentes } = await categoriasService.listarCategorias(usuarioId, true);
+  const yaExiste = new Set(existentes.map((c) => `${c.kind}:${c.name}`));
   for (const extra of CATEGORIAS_EXTRA) {
+    if (yaExiste.has(`${extra.tipo}:${extra.nombre}`)) continue;
     await categoriasService.crearCategoria(usuarioId, { name: extra.nombre, kind: extra.tipo });
   }
   const { data: catalogo } = await categoriasService.listarCategorias(usuarioId, false);
@@ -181,19 +201,37 @@ export async function sembrarHistorial(
     libro,
     cuentas: { banco, nequi, efectivo, ahorro, nu, cmr, rappi, credito, addi, usd, visa },
     hoy,
+    limite,
     inicioPresupuesto: Math.min(3, Math.max(0, meses - 2)),
     usdPorConvertir: 0,
     prestamosDeMama: 0,
     omitidos: 0,
   };
 
-  for (let indice = 0; indice <= meses; indice++) {
-    const mes = mesHaciaAtras(hoy, meses - indice);
-    avisar(`Mes ${indice + 1} de ${meses + 1}: ${mes.anio}-${String(mes.mes).padStart(2, '0')}`);
-    await correrMes(ctx, indice, mes);
+  let mesEnCurso = 'antes del primer mes';
+  try {
+    for (let indice = 0; indice <= meses; indice++) {
+      const mes = mesHaciaAtras(hoy, meses - indice);
+      mesEnCurso = `${mes.anio}-${String(mes.mes).padStart(2, '0')}`;
+      avisar(`Mes ${indice + 1} de ${meses + 1}: ${mesEnCurso}`);
+      await correrMes(ctx, indice, mes);
+    }
+  } catch (error) {
+    // Los movimientos no se borran: lo escrito hasta aquí se queda. Avisarlo claro.
+    const causa = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `La siembra se cortó en ${mesEnCurso} y esa cuenta quedó A MEDIAS (los movimientos no ` +
+        `se pueden borrar). Usa otra cuenta de prueba. Causa: ${causa}`,
+      { cause: error },
+    );
   }
 
-  await libro.vaciar();
+  await libro.vaciar().catch((error: unknown) => {
+    throw new Error(
+      `La siembra se cortó al escribir lo último y esa cuenta quedó A MEDIAS. Usa otra cuenta de prueba. Causa: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
+  });
 
   // ---- Comprobación: lo escrito en la base coincide EXACTO con lo esperado -------
   const { data: reales } = await cuentasService.listarCuentas(usuarioId, true);
