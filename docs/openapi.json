@@ -625,6 +625,116 @@
               }
             }
           },
+          "404": {
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Una regla del negocio lo impide (el mensaje dice cuál).",
             "content": {
@@ -1364,7 +1474,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1419,7 +1529,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1857,7 +1967,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1912,7 +2022,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2350,7 +2460,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2405,7 +2515,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -2880,7 +2990,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2935,7 +3045,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -3391,7 +3501,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3446,7 +3556,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4043,6 +4153,116 @@
           },
           "403": {
             "description": "Estás viendo la cuenta de otra persona: desde ahí solo se puede mirar.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4753,7 +4973,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4808,7 +5028,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5206,7 +5426,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5261,7 +5481,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -5659,7 +5879,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5714,7 +5934,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -6526,6 +6746,116 @@
           },
           "403": {
             "description": "Estás viendo la cuenta de otra persona: desde ahí solo se puede mirar.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7456,7 +7786,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7511,7 +7841,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -8045,6 +8375,116 @@
               }
             }
           },
+          "404": {
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Una regla del negocio lo impide (el mensaje dice cuál).",
             "content": {
@@ -8467,7 +8907,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8522,7 +8962,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -9043,6 +9483,116 @@
               }
             }
           },
+          "404": {
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Una regla del negocio lo impide (el mensaje dice cuál).",
             "content": {
@@ -9465,7 +10015,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -9520,7 +10070,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -9997,7 +10547,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10052,7 +10602,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -10529,7 +11079,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -10584,7 +11134,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -12133,6 +12683,116 @@
               }
             }
           },
+          "404": {
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Una regla del negocio lo impide (el mensaje dice cuál).",
             "content": {
@@ -13251,6 +13911,116 @@
               }
             }
           },
+          "404": {
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Una regla del negocio lo impide (el mensaje dice cuál).",
             "content": {
@@ -14006,7 +14776,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14061,7 +14831,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -14523,7 +15293,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14578,7 +15348,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -15019,7 +15789,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15074,7 +15844,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -15515,7 +16285,7 @@
             }
           },
           "404": {
-            "description": "No existe, o no es tuyo.",
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15570,7 +16340,7 @@
             }
           },
           "409": {
-            "description": "Ya estaba hecho (por ejemplo, ya estaba anulado).",
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -16184,6 +16954,116 @@
               }
             }
           },
+          "404": {
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "422": {
             "description": "Una regla del negocio lo impide (el mensaje dice cuál).",
             "content": {
@@ -16484,7 +17364,117 @@
             }
           },
           "403": {
-            "description": "Estás viendo la cuenta de otra persona: desde ahí solo se puede mirar.",
+            "description": "No administras el sistema, o estás viendo la cuenta de otra persona (ahí solo se mira).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Algo a lo que apunta no existe, o no es tuyo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).",
             "content": {
               "application/json": {
                 "schema": {
@@ -16770,6 +17760,61 @@
           },
           "401": {
             "description": "Sin sesión, o la sesión ya no es válida.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "message"
+                      ],
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_ERROR",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "RULE_VIOLATION",
+                            "RATE_LIMITED",
+                            "UNAUTHORIZED",
+                            "FORBIDDEN",
+                            "INTERNAL"
+                          ]
+                        },
+                        "message": {
+                          "type": "string",
+                          "description": "Ya viene en español, listo para mostrarse."
+                        },
+                        "details": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "campo": {
+                                "type": "string"
+                              },
+                              "problema": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No administras el sistema.",
             "content": {
               "application/json": {
                 "schema": {

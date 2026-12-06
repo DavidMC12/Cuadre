@@ -37,7 +37,9 @@
     "zod": "4.5.4"
   },
   "overrides": {
-    "zod": "$zod"
+    "@scalar/fastify-api-reference": {
+      "zod": "$zod"
+    }
   },
   "devDependencies": {
     "@scalar/fastify-api-reference": "^1.87.0",

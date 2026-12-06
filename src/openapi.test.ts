@@ -114,6 +114,12 @@ describe('especificación OpenAPI', () => {
     expect(codigos('get', '/api/v1/accounts')).toEqual(expect.arrayContaining(['401', '429']));
     expect(codigos('get', '/api/v1/accounts')).not.toContain('403');
 
+    // Toda escritura puede dar 403 (suplantación), 404, 409 y 422, lleve {id} o no.
+    expect(codigos('post', '/api/v1/accounts')).toEqual(
+      expect.arrayContaining(['400', '401', '403', '404', '409', '422', '429']),
+    );
+    // /admin dice 403 también al leer: no administras el sistema.
+    expect(codigos('get', '/api/v1/admin/impersonations')).toContain('403');
     // Escritura con id: todo lo que puede salir mal, incluido 403 por suplantación.
     expect(codigos('post', '/api/v1/accounts/{id}/adjust-balance')).toEqual(
       expect.arrayContaining(['400', '401', '403', '404', '409', '422', '429']),
@@ -124,7 +130,9 @@ describe('especificación OpenAPI', () => {
   });
 
   it('docs/openapi.json está al día con las rutas (si falla: npm run openapi)', async () => {
-    const archivo = JSON.parse(await readFile('docs/openapi.json', 'utf8'));
+    const archivo = JSON.parse(
+      await readFile(new URL('../docs/openapi.json', import.meta.url), 'utf8'),
+    );
     expect(JSON.parse(JSON.stringify(app.swagger()))).toEqual(archivo);
   });
 });

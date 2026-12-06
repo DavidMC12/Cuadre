@@ -131,13 +131,23 @@ function transformar(entrada: Entrada) {
   }
   if (esquema.params) respuestas['404'] = respuestaDeError('No existe, o no es tuyo.');
   if (escribe) {
+    // Una escritura puede toparse con algo que no existe (una cuenta o categoría
+    // que ya no está) o con un nombre repetido aunque la ruta no lleve {id}.
+    respuestas['404'] = respuestaDeError('Algo a lo que apunta no existe, o no es tuyo.');
+    respuestas['409'] = respuestaDeError(
+      'Choca con algo que ya existe o ya se hizo (nombre repetido, ya anulado...).',
+    );
     respuestas['403'] = respuestaDeError(
       'Estás viendo la cuenta de otra persona: desde ahí solo se puede mirar.',
     );
     respuestas['422'] = respuestaDeError('Una regla del negocio lo impide (el mensaje dice cuál).');
-    if (esquema.params) {
-      respuestas['409'] = respuestaDeError('Ya estaba hecho (por ejemplo, ya estaba anulado).');
-    }
+  }
+  // Todo /admin responde 403 a quien no administra el sistema, también al leer.
+  if (url.startsWith('/api/v1/admin/')) {
+    respuestas['403'] = respuestaDeError(
+      'No administras el sistema' +
+        (escribe ? ', o estás viendo la cuenta de otra persona (ahí solo se mira).' : '.'),
+    );
   }
   esquema.response = respuestas;
 
